@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-header bg-success text-white py-5">
+    <div class="container">
+        <h1><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h1>
+        <p class="lead">Wireless Sensor Network Efficiency Monitoring System</p>
+    </div>
+</div>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-bolt fa-2x text-warning mb-2"></i>
+                    <h3>85%</h3>
+                    <p class="text-muted">Avg Efficiency</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-network-wired fa-2x text-info mb-2"></i>
+                    <h3>25</h3>
+                    <p class="text-muted">Active Clusters</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-2x text-primary mb-2"></i>
+                    <h3>92%</h3>
+                    <p class="text-muted">QoS Score</p>
+                </div>
+            </div>
+        </div>
+    </div>
+        <!-- Add this to the existing stats cards row -->
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="fas fa-shield-alt fa-2x text-danger mb-2"></i>
+                <h3>{{ attack_model_status }}</h3>
+                <p class="text-muted">Attack Detection</p>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="fas fa-info-circle me-2"></i>Project Overview</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Objectives:</h6>
+                    <ul>
+                        <li>Efficiency detection of cluster heads using ML</li>
+                        <li>Creating optimal shortest paths for data transmission</li>
+                        <li>Improving Quality of Service (QoS)</li>
+                        <li>Predicting data transmission demand</li>
+                        <li>Priority-based routing</li>
+                    </ul>
+                    
+                    <h6>Technologies Used:</h6>
+                    <div class="tech-badges">
+                        <span class="badge bg-success">Machine Learning</span>
+                        <span class="badge bg-primary">Flask</span>
+                        <span class="badge bg-warning">JavaScript</span>
+                        <span class="badge bg-info">NetworkX</span>
+                        <span class="badge bg-secondary">scikit-learn</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="fas fa-rocket me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{{ url_for('simulation') }}" class="btn btn-success w-100 mb-2">
+                        <i class="fas fa-play me-2"></i>Start Simulation
+                    </a>
+                    <a href="{{ url_for('analysis') }}" class="btn btn-outline-success w-100">
+                        <i class="fas fa-chart-bar me-2"></i>View Analysis
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

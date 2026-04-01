@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block title %}Attack Detection{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="attack-header bg-danger text-white py-3">
+        <div class="container">
+            <h1><i class="fas fa-shield-alt me-2"></i>Network Attack Detection</h1>
+            <p class="mb-0">ML-based intrusion detection system for Wireless Sensor Networks</p>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <!-- Attack Prediction Form -->
+        <div class="card mb-4">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-search me-2"></i>Predict Attack Type</h5>
+            </div>
+            <div class="card-body">
+                <form id="attackPredictionForm">
+                    <div class="row g-3">
+                        <!-- Column 1 -->
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">ID</label>
+                                <input type="number" class="form-control" name="id" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Time</label>
+                                <input type="number" class="form-control" name="Time" step="0.1" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Is Cluster Head</label>
+                                <select class="form-select" name="Is_CH" required>
+                                    <option value="1">Yes</option>
+                                    <option value="0">No</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Distance to CH</label>
+                                <input type="number" class="form-control" name="Dist_To_CH" step="0.0001" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">ADV_S</label>
+                                <input type="number" class="form-control" name="ADV_S" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Column 2 -->
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">ADV_R</label>
+                                <input type="number" class="form-control" name="ADV_R" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">JOIN_S</label>
+                                <input type="number" class="form-control" name="JOIN_S" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">JOIN_R</label>
+                                <input type="number" class="form-control" name="JOIN_R" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">SCH_S</label>
+                                <input type="number" class="form-control" name="SCH_S" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">SCH_R</label>
+                                <input type="number" class="form-control" name="SCH_R" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Column 3 -->
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Rank</label>
+                                <input type="number" class="form-control" name="Rank" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">DATA_S</label>
+                                <input type="number" class="form-control" name="DATA_S" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">DATA_R</label>
+                                <input type="number" class="form-control" name="DATA_R" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Data Sent to BS</label>
+                                <input type="number" class="form-control" name="Data_Sent_To_BS" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Distance CH to BS</label>
+                                <input type="number" class="form-control" name="dist_CH_To_BS" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Final Row -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Send Code</label>
+                                <input type="number" class="form-control" name="send_code" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Expanded Energy</label>
+                                <input type="number" class="form-control" name="Expaned_Energy"  required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex">
+                        <button type="submit" class="btn btn-danger flex-fill">
+                            <i class="fas fa-bolt me-2"></i>Predict Attack Type
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary flex-fill" onclick="loadSampleData('normal')">
+                            <i class="fas fa-download me-2"></i>Load Normal Sample
+                        </button>
+                        <button type="button" class="btn btn-outline-warning flex-fill" onclick="loadSampleData('attack')">
+                            <i class="fas fa-bug me-2"></i>Load Attack Sample
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Display -->
+        <div class="card mb-4" id="resultsCard" style="display: none;">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Prediction Results</h5>
+            </div>
+            <div class="card-body">
+                <div id="predictionResults">
+                    <!-- Results will be displayed here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Attack Types Information -->
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>About Attack Detection</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Detected Attack Types:</h6>
+                        <ul class="list-group">
+                            <li class="list-group-item">
+                                <span class="badge bg-success me-2">Normal</span>
+                                Regular network operation
+                            </li>
+                            <li class="list-group-item">
+                                <span class="badge bg-danger me-2">Blackhole</span>
+                                Packet dropping attack
+                            </li>
+                            <li class="list-group-item">
+                                <span class="badge bg-warning me-2">Grayhole</span>
+                                Selective packet dropping
+                            </li>
+                            <li class="list-group-item">
+                                <span class="badge bg-info me-2">Flooding</span>
+                                Network resource exhaustion
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Features Used for Detection:</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <ul class="small">
+                                    <li>Node ID & Time</li>
+                                    <li>Cluster Head Status</li>
+                                    <li>Distances</li>
+                                    <li>Advertisement Stats</li>
+                                    <li>Join Statistics</li>
+                                </ul>
+                            </div>
+                            <div class="col-6">
+                                <ul class="small">
+                                    <li>Schedule Stats</li>
+                                    <li>Node Rank</li>
+                                    <li>Data Transmission</li>
+                                    <li>Energy Consumption</li>
+                                    <li>Send Codes</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Load sample data into form
+function loadSampleData(type) {
+    fetch('/api/sample-attack-data')
+        .then(response => response.json())
+        .then(data => {
+            const sample = type === 'normal' ? data.Normal : data.Attack_Sample;
+            
+            // Fill form fields
+            Object.keys(sample).forEach(key => {
+                const input = document.querySelector(`[name="${key}"]`);
+                if (input) {
+                    input.value = sample[key];
+                }
+            });
+            
+            // Show notification
+            showNotification(`Loaded ${type} sample data`, 'success');
+        })
+        .catch(error => {
+            console.error('Error loading sample data:', error);
+            showNotification('Error loading sample data', 'danger');
+        });
+}
+
+// Handle form submission
+document.getElementById('attackPredictionForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = {};
+    
+    // Convert form data to object
+    for (const [key, value] of formData.entries()) {
+        data[key] = value;
+    }
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Predicting...';
+    submitBtn.disabled = true;
+    
+    // Send prediction request
+    fetch('/api/predict-attack', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        // Restore button
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        
+        if (result.error) {
+            showNotification(result.error, 'danger');
+            return;
+        }
+        
+        // Display results
+        displayPredictionResults(result);
+    })
+    .catch(error => {
+        console.error('Prediction error:', error);
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        showNotification('Prediction failed. Please try again.', 'danger');
+    });
+});
+
+// Display prediction results
+function displayPredictionResults(result) {
+    const resultsCard = document.getElementById('resultsCard');
+    const resultsDiv = document.getElementById('predictionResults');
+    
+    // Determine badge color based on prediction
+    let badgeClass = 'bg-secondary';
+    if (result.prediction === 'Normal') {
+        badgeClass = 'bg-success';
+    } else if (result.prediction.includes('Error')) {
+        badgeClass = 'bg-danger';
+    } else {
+        badgeClass = 'bg-warning';
+    }
+    
+    resultsDiv.innerHTML = `
+        <div class="text-center mb-4">
+            <h4>Prediction Result:</h4>
+            <span class="badge ${badgeClass} fs-5 p-3">${result.prediction}</span>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Input Features:</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${result.features_used.map((feature, index) => `
+                                <tr>
+                                    <td><small>${feature}</small></td>
+                                    <td><code>${result.feature_values[index]}</code></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h6>Interpretation:</h6>
+                <div class="p-3 bg-light rounded">
+                    ${getInterpretation(result.prediction)}
+                </div>
+                <div class="mt-3">
+                    <h6>Next Steps:</h6>
+                    <ul class="small">
+                        <li>Monitor network traffic patterns</li>
+                        <li>Check affected node status</li>
+                        <li>Review security logs</li>
+                        <li>Implement countermeasures if attack detected</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    resultsCard.style.display = 'block';
+    resultsCard.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Get interpretation text based on prediction
+function getInterpretation(prediction) {
+    const interpretations = {
+        'Normal': 'Network operation appears normal. No signs of malicious activity detected.',
+        'Blackhole': 'Blackhole attack detected! Node is dropping packets intentionally.',
+        'Grayhole': 'Grayhole attack detected! Selective packet dropping behavior observed.',
+        'Flooding': 'Flooding attack detected! Network resources being exhausted.',
+        'TDMA': 'TDMA-based attack pattern detected.',
+        'Schedule': 'Schedule manipulation attack detected.'
+    };
+    
+    return interpretations[prediction] || `Attack type "${prediction}" detected. Further investigation recommended.`;
+}
+
+// Show notification
+function showNotification(message, type) {
+    // Remove existing notifications
+    const existingAlerts = document.querySelectorAll('.attack-alert');
+    existingAlerts.forEach(alert => alert.remove());
+    
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} attack-alert alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check' : 'exclamation-triangle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    setTimeout(() => {
+        if (alertDiv.parentNode) alertDiv.remove();
+    }, 5000);
+}
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Attack detection page loaded');
+});
+</script>
+{% endblock %}

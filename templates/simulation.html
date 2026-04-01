@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Network Simulation{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="simulation-header bg-success text-white py-3">
+        <div class="container">
+            <h1><i class="fas fa-network-wired me-2"></i>Network Simulation</h1>
+            <p class="mb-0">Real-time cluster head efficiency and data flow simulation</p>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <!-- Controls -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-sliders-h me-2"></i>Simulation Controls</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Clustering Algorithm</label>
+                        <select class="form-select" id="clusterAlgorithm">
+                            <option value="KMeans">K-Means Clustering</option>
+                            <option value="Agglomerative">Agglomerative Clustering</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Path Algorithm</label>
+                        <select class="form-select" id="pathAlgorithm">
+                            <option value="TSP">Traveling Salesman (TSP)</option>
+                            <option value="Dijkstra">Dijkstra's Algorithm</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-grid gap-2 d-md-flex">
+                            <button class="btn btn-success flex-fill" onclick="startSimulation()">
+                                <i class="fas fa-play me-2"></i>Start Simulation
+                            </button>
+                            <button class="btn btn-warning flex-fill" onclick="stopSimulation()">
+                                <i class="fas fa-stop me-2"></i>Stop
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Press <kbd>S</kbd> to start, <kbd>X</kbd> to stop, <kbd>R</kbd> to restart
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Main Simulation Canvas -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-project-diagram me-2"></i>Network Visualization</h5>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="network-container">
+                            <canvas id="simulationCanvas" width="800" height="500"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Metrics -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Simulation Metrics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="metric-item">
+                            <span class="metric-label">Total Distance:</span>
+                            <span class="metric-value" id="totalDistance">-</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Algorithm:</span>
+                            <span class="metric-value" id="currentAlgorithm">-</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Active Nodes:</span>
+                            <span class="metric-value" id="activeNodes">-</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">QoS Score:</span>
+                            <span class="metric-value" id="qosScore">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cluster Heads -->
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-satellite-dish me-2"></i>Cluster Heads</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="clusterHeadsList" class="cluster-list">
+                            <div class="text-center text-muted py-3">
+                                <i class="fas fa-circle-notch fa-spin me-2"></i>
+                                Waiting for simulation...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Explanation Panel -->
+        <div class="card mt-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>What's Happening - WSN Objectives</h5>
+            </div>
+            <div class="card-body">
+                <div id="explanationContent">
+                    <!-- Dynamic explanations will be inserted here -->
+                    <div class="explanation-item active">
+                        <h6><i class="fas fa-microchip text-success me-2"></i>Efficiency Detection</h6>
+                        <p class="mb-2">ML algorithms analyze sensor parameters to identify optimal cluster heads based on:</p>
+                        <ul class="small">
+                            <li>Battery level (40-100%)</li>
+                            <li>Temperature readings (20-35°C)</li>
+                            <li>Historical performance data</li>
+                            <li>Current network load</li>
+                        </ul>
+                        <div class="status-indicator">
+                            <span class="badge bg-success">Active</span>
+                            <small class="text-muted">Cluster heads colored by efficiency: Green(80-100%) Yellow(60-79%) Red(<60%)</small>
+                        </div>
+                    </div>
+                    
+                    <div class="explanation-item">
+                        <h6><i class="fas fa-route text-warning me-2"></i>Shortest Path Creation</h6>
+                        <p class="mb-2">Optimal routing paths calculated using:</p>
+                        <ul class="small">
+                            <li>Dijkstra's algorithm for minimum delay</li>
+                            <li>Traveling Salesman Problem (TSP) for efficient tours</li>
+                            <li>Real-time network conditions</li>
+                            <li>Cluster head efficiency scores</li>
+                        </ul>
+                        <div class="status-indicator">
+                            <span class="badge bg-success">Active</span>
+                            <small class="text-muted">Red dashed line shows optimal backbone path</small>
+                        </div>
+                    </div>
+                    
+                    <div class="explanation-item">
+                        <h6><i class="fas fa-tachometer-alt text-info me-2"></i>QoS Improvement</h6>
+                        <p class="mb-2">Quality of Service enhanced through:</p>
+                        <ul class="small">
+                            <li>Efficient cluster head selection</li>
+                            <li>Optimal data routing</li>
+                            <li>Load balancing across clusters</li>
+                            <li>Dynamic parameter adjustment</li>
+                        </ul>
+                        <div class="status-indicator">
+                            <span class="badge bg-success">Active</span>
+                            <small class="text-muted">Current QoS: <span id="currentQoS">85%</span></small>
+                        </div>
+                    </div>
+                    
+                    <div class="explanation-item">
+                        <h6><i class="fas fa-bullseye text-danger me-2"></i>Demand Prediction</h6>
+                        <p class="mb-2">ML predicts data transmission demand based on:</p>
+                        <ul class="small">
+                            <li>Cluster head efficiency scores</li>
+                            <li>Battery levels</li>
+                            <li>Data generation rates</li>
+                            <li>Historical traffic patterns</li>
+                        </ul>
+                        <div class="status-indicator">
+                            <span class="badge bg-success">Active</span>
+                            <small class="text-muted">Demand levels: <span class="badge bg-danger">High</span> <span class="badge bg-warning">Medium</span> <span class="badge bg-success">Low</span></small>
+                        </div>
+                    </div>
+                    
+                    <div class="explanation-item">
+                        <h6><i class="fas fa-sort-amount-up text-primary me-2"></i>Priority-based Routing</h6>
+                        <p class="mb-2">Data routing prioritized by:</p>
+                        <ul class="small">
+                            <li>Cluster head demand levels</li>
+                            <li>Data criticality</li>
+                            <li>Network congestion</li>
+                            <li>Energy efficiency</li>
+                        </ul>
+                        <div class="status-indicator">
+                            <span class="badge bg-success">Active</span>
+                            <small class="text-muted">High-demand clusters get routing priority</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Real-time Events Log -->
+                <div class="mt-3">
+                    <h6><i class="fas fa-list-alt me-2"></i>Real-time Events</h6>
+                    <div id="eventsLog" class="events-log">
+                        <div class="event-item">
+                            <small class="text-success">✓ Simulation initialized with ML-based clustering</small>
+                        </div>
+                        <div class="event-item">
+                            <small class="text-info">⟲ Calculating optimal routing paths...</small>
+                        </div>
+                        <div class="event-item">
+                            <small class="text-warning">⚡ Monitoring network parameters in real-time</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Network Parameters Card -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Network Parameters</h5>
+            </div>
+            <div class="card-body">
+                <div class="network-param-item">
+                    <small class="text-muted">Bandwidth:</small>
+                    <strong id="networkBandwidth">-</strong>
+                </div>
+                <div class="network-param-item">
+                    <small class="text-muted">Throughput:</small>
+                    <strong id="networkThroughput">-</strong>
+                </div>
+                <div class="network-param-item">
+                    <small class="text-muted">Delay:</small>
+                    <strong id="networkDelay">-</strong>
+                </div>
+                <div class="network-param-item">
+                    <small class="text-muted">Packet Loss:</small>
+                    <strong id="packetLoss">-</strong>
+                </div>
+                <div class="network-param-item">
+                    <small class="text-muted">Network Load:</small>
+                    <strong id="networkLoad">-</strong>
+                </div>
+                <div class="network-param-item">
+                    <small class="text-muted">Total Data Rate:</small>
+                    <strong id="totalDataRate">-</strong>
+                </div>
+            </div>
+        </div>
+        <!-- Legend -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-map me-2"></i>Legend</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3 mb-2">
+                                <span class="badge bg-success me-2">Green</span>
+                                <span>High Efficiency (80-100%)</span>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <span class="badge bg-warning me-2">Yellow</span>
+                                <span>Medium Efficiency (60-79%)</span>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <span class="badge bg-danger me-2">Red</span>
+                                <span>Low Efficiency (<60%)</span>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <span class="badge bg-primary me-2">Blue</span>
+                                <span>Data Packet Flow</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% endblock %}

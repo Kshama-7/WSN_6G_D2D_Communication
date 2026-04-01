@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Data Analysis{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="analysis-header bg-success text-white py-3">
+        <div class="container">
+            <h1><i class="fas fa-chart-bar me-2"></i>Data Analysis</h1>
+            <p>Comprehensive analysis of sensor network performance and efficiency</p>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5><i class="fas fa-bolt me-2"></i>Efficiency Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="efficiencyChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5><i class="fas fa-demand me-2"></i>Demand Prediction</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="demandChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5><i class="fas fa-table me-2"></i>Sensor Data Overview</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="sensorTable">
+                                <thead>
+                                    <tr>
+                                        <th>Sensor ID</th>
+                                        <th>Temperature</th>
+                                        <th>Pressure</th>
+                                        <th>Battery Level</th>
+                                        <th>Efficiency</th>
+                                        <th>Demand Level</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sensorTableBody">
+                                    <!-- Data will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5><i class="fas fa-lightbulb me-2"></i>ML Insights</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="insight-card">
+                                    <i class="fas fa-brain fa-3x text-success mb-3"></i>
+                                    <h6>Pattern Recognition</h6>
+                                    <p>ML algorithms identify optimal cluster heads based on multiple parameters including battery level and environmental conditions.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="insight-card">
+                                    <i class="fas fa-route fa-3x text-warning mb-3"></i>
+                                    <h6>Optimal Routing</h6>
+                                    <p>Shortest path algorithms ensure minimal energy consumption and maximum data transmission efficiency.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="insight-card">
+                                    <i class="fas fa-chart-line fa-3x text-info mb-3"></i>
+                                    <h6>QoS Optimization</h6>
+                                    <p>Demand prediction enables priority-based routing, improving overall network quality of service.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endblock %}
